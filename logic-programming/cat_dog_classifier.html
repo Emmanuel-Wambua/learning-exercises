@@ -1,726 +1,875 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cat vs Dog Classifier</title>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cat vs Dog Classifier</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap");
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-  :root {
-    --bg: #0d0d0d;
-    --surface: #161616;
-    --card: #1e1e1e;
-    --border: #2a2a2a;
-    --accent-cat: #f4a261;
-    --accent-dog: #4cc9f0;
-    --accent-cat-dim: rgba(244,162,97,0.12);
-    --accent-dog-dim: rgba(76,201,240,0.12);
-    --text: #f0f0f0;
-    --muted: #777;
-    --green: #57cc99;
-    --radius: 16px;
-  }
+      :root {
+        --bg: #0d0d0d;
+        --surface: #161616;
+        --card: #1e1e1e;
+        --border: #2a2a2a;
+        --accent-cat: #f4a261;
+        --accent-dog: #4cc9f0;
+        --accent-cat-dim: rgba(244, 162, 97, 0.12);
+        --accent-dog-dim: rgba(76, 201, 240, 0.12);
+        --text: #f0f0f0;
+        --muted: #777;
+        --green: #57cc99;
+        --radius: 16px;
+      }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 20px 80px;
-  }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px 80px;
+      }
 
-  /* ── Header ── */
-  header {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-  .logo-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
-  .paw {
-    font-size: 32px;
-    animation: float 3s ease-in-out infinite;
-  }
-  .paw:last-child { animation-delay: 1.5s; }
-  @keyframes float {
-    0%,100% { transform: translateY(0); }
-    50%      { transform: translateY(-6px); }
-  }
-  h1 {
-    font-size: clamp(28px, 5vw, 48px);
-    font-weight: 800;
-    letter-spacing: -1px;
-    background: linear-gradient(135deg, var(--accent-cat), var(--accent-dog));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .subtitle {
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-top: 8px;
-  }
+      /* ── Header ── */
+      header {
+        text-align: center;
+        margin-bottom: 48px;
+      }
+      .logo-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+      .paw {
+        font-size: 32px;
+        animation: float 3s ease-in-out infinite;
+      }
+      .paw:last-child {
+        animation-delay: 1.5s;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 48px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-cat),
+          var(--accent-dog)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .subtitle {
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-top: 8px;
+      }
 
-  /* ── Main card ── */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    width: 100%;
-    max-width: 600px;
-    overflow: hidden;
-  }
+      /* ── Main card ── */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        width: 100%;
+        max-width: 600px;
+        overflow: hidden;
+      }
 
-  /* ── Drop zone ── */
-  #drop-zone {
-    position: relative;
-    padding: 56px 32px;
-    text-align: center;
-    cursor: pointer;
-    border-bottom: 1px solid var(--border);
-    transition: background 0.2s;
-    outline: none;
-  }
-  #drop-zone.drag-over {
-    background: rgba(255,255,255,0.04);
-  }
-  #drop-zone input[type=file] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer;
-  }
-  .upload-icon {
-    width: 64px; height: 64px;
-    margin: 0 auto 20px;
-    border-radius: 50%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px;
-    transition: transform 0.2s;
-  }
-  #drop-zone:hover .upload-icon { transform: scale(1.08); }
-  .drop-title {
-    font-weight: 700;
-    font-size: 18px;
-    margin-bottom: 8px;
-  }
-  .drop-sub {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 1px;
-  }
+      /* ── Drop zone ── */
+      #drop-zone {
+        position: relative;
+        padding: 56px 32px;
+        text-align: center;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+        outline: none;
+      }
+      #drop-zone.drag-over {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      #drop-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .upload-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        transition: transform 0.2s;
+      }
+      #drop-zone:hover .upload-icon {
+        transform: scale(1.08);
+      }
+      .drop-title {
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .drop-sub {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 1px;
+      }
 
-  /* ── Preview ── */
-  #preview-wrap {
-    display: none;
-    padding: 24px;
-    border-bottom: 1px solid var(--border);
-  }
-  #preview-wrap.visible { display: flex; gap: 20px; align-items: flex-start; }
-  #preview-img {
-    width: 120px; height: 120px;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .preview-meta { flex: 1; min-width: 0; }
-  .preview-name {
-    font-weight: 700;
-    font-size: 14px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 6px;
-  }
-  .preview-size {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 16px;
-  }
-  #classify-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 22px;
-    border-radius: 8px;
-    border: none;
-    background: linear-gradient(135deg, var(--accent-cat), var(--accent-dog));
-    color: #000;
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.15s;
-  }
-  #classify-btn:hover { opacity: 0.88; transform: translateY(-1px); }
-  #classify-btn:active { transform: translateY(0); }
-  #classify-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+      /* ── Preview ── */
+      #preview-wrap {
+        display: none;
+        padding: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      #preview-wrap.visible {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      #preview-img {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .preview-meta {
+        flex: 1;
+        min-width: 0;
+      }
+      .preview-name {
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 6px;
+      }
+      .preview-size {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      #classify-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(
+          135deg,
+          var(--accent-cat),
+          var(--accent-dog)
+        );
+        color: #000;
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+        transition:
+          opacity 0.2s,
+          transform 0.15s;
+      }
+      #classify-btn:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+      #classify-btn:active {
+        transform: translateY(0);
+      }
+      #classify-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
 
-  /* ── Loading state ── */
-  #loading {
-    display: none;
-    padding: 40px 32px;
-    text-align: center;
-    border-bottom: 1px solid var(--border);
-  }
-  #loading.visible { display: block; }
-  .spinner {
-    width: 40px; height: 40px;
-    margin: 0 auto 20px;
-    border: 3px solid var(--border);
-    border-top-color: var(--accent-cat);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-text {
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 2px;
-  }
+      /* ── Loading state ── */
+      #loading {
+        display: none;
+        padding: 40px 32px;
+        text-align: center;
+        border-bottom: 1px solid var(--border);
+      }
+      #loading.visible {
+        display: block;
+      }
+      .spinner {
+        width: 40px;
+        height: 40px;
+        margin: 0 auto 20px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent-cat);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loading-text {
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 2px;
+      }
 
-  /* ── Result panel ── */
-  #result {
-    display: none;
-    padding: 28px 28px 24px;
-    border-bottom: 1px solid var(--border);
-  }
-  #result.visible { display: block; }
+      /* ── Result panel ── */
+      #result {
+        display: none;
+        padding: 28px 28px 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      #result.visible {
+        display: block;
+      }
 
-  .verdict {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .verdict-icon {
-    font-size: 48px;
-    line-height: 1;
-  }
-  .verdict-label {
-    font-size: 13px;
-    font-family: 'Space Mono', monospace;
-    color: var(--muted);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-  .verdict-animal {
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -1px;
-  }
-  .verdict-animal.cat { color: var(--accent-cat); }
-  .verdict-animal.dog { color: var(--accent-dog); }
-  .verdict-animal.unknown { color: var(--muted); }
-  .verdict-conf {
-    font-family: 'Space Mono', monospace;
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
+      .verdict {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .verdict-icon {
+        font-size: 48px;
+        line-height: 1;
+      }
+      .verdict-label {
+        font-size: 13px;
+        font-family: "Space Mono", monospace;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .verdict-animal {
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+      .verdict-animal.cat {
+        color: var(--accent-cat);
+      }
+      .verdict-animal.dog {
+        color: var(--accent-dog);
+      }
+      .verdict-animal.unknown {
+        color: var(--muted);
+      }
+      .verdict-conf {
+        font-family: "Space Mono", monospace;
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
 
-  /* Probability bars */
-  .prob-section { margin-bottom: 20px; }
-  .prob-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-  .prob-label {
-    width: 36px;
-    font-size: 20px;
-    flex-shrink: 0;
-    text-align: center;
-  }
-  .prob-track {
-    flex: 1;
-    height: 8px;
-    background: var(--surface);
-    border-radius: 100px;
-    overflow: hidden;
-  }
-  .prob-fill {
-    height: 100%;
-    border-radius: 100px;
-    width: 0;
-    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .prob-fill.cat { background: var(--accent-cat); }
-  .prob-fill.dog { background: var(--accent-dog); }
-  .prob-pct {
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    width: 44px;
-    text-align: right;
-    color: var(--muted);
-  }
+      /* Probability bars */
+      .prob-section {
+        margin-bottom: 20px;
+      }
+      .prob-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .prob-label {
+        width: 36px;
+        font-size: 20px;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .prob-track {
+        flex: 1;
+        height: 8px;
+        background: var(--surface);
+        border-radius: 100px;
+        overflow: hidden;
+      }
+      .prob-fill {
+        height: 100%;
+        border-radius: 100px;
+        width: 0;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .prob-fill.cat {
+        background: var(--accent-cat);
+      }
+      .prob-fill.dog {
+        background: var(--accent-dog);
+      }
+      .prob-pct {
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        width: 44px;
+        text-align: right;
+        color: var(--muted);
+      }
 
-  /* Top predictions table */
-  .top-section {}
-  .top-title {
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 3px;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-  .pred-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-    opacity: 0;
-    transform: translateY(8px);
-    animation: fadeUp 0.35s ease forwards;
-  }
-  .pred-row:last-child { border-bottom: none; }
-  @keyframes fadeUp {
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .pred-rank {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    width: 16px;
-    flex-shrink: 0;
-  }
-  .pred-name {
-    flex: 1;
-    font-size: 13px;
-    font-weight: 700;
-  }
-  .pred-mini-track {
-    width: 64px;
-    height: 4px;
-    background: var(--surface);
-    border-radius: 100px;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .pred-mini-fill {
-    height: 100%;
-    border-radius: 100px;
-    background: var(--border);
-    width: 0;
-    transition: width 0.6s ease;
-  }
-  .pred-pct {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    width: 40px;
-    text-align: right;
-    flex-shrink: 0;
-  }
+      /* Top predictions table */
+      .top-section {
+      }
+      .top-title {
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .pred-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        opacity: 0;
+        transform: translateY(8px);
+        animation: fadeUp 0.35s ease forwards;
+      }
+      .pred-row:last-child {
+        border-bottom: none;
+      }
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .pred-rank {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        width: 16px;
+        flex-shrink: 0;
+      }
+      .pred-name {
+        flex: 1;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .pred-mini-track {
+        width: 64px;
+        height: 4px;
+        background: var(--surface);
+        border-radius: 100px;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .pred-mini-fill {
+        height: 100%;
+        border-radius: 100px;
+        background: var(--border);
+        width: 0;
+        transition: width 0.6s ease;
+      }
+      .pred-pct {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        width: 40px;
+        text-align: right;
+        flex-shrink: 0;
+      }
 
-  /* ── Status bar ── */
-  #status-bar {
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .status-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--muted);
-    flex-shrink: 0;
-    transition: background 0.3s;
-  }
-  .status-dot.ready  { background: var(--green); }
-  .status-dot.busy   { background: var(--accent-cat); animation: pulse 1s infinite; }
-  .status-dot.error  { background: #e63946; }
-  @keyframes pulse {
-    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
-  }
-  #status-text {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 1px;
-  }
-  .reset-btn {
-    margin-left: auto;
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 1px;
-    color: var(--muted);
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 10px;
-    cursor: pointer;
-    transition: color 0.2s, border-color 0.2s;
-    display: none;
-  }
-  .reset-btn:hover { color: var(--text); border-color: var(--text); }
-  .reset-btn.visible { display: block; }
+      /* ── Status bar ── */
+      #status-bar {
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--muted);
+        flex-shrink: 0;
+        transition: background 0.3s;
+      }
+      .status-dot.ready {
+        background: var(--green);
+      }
+      .status-dot.busy {
+        background: var(--accent-cat);
+        animation: pulse 1s infinite;
+      }
+      .status-dot.error {
+        background: #e63946;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      #status-text {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 1px;
+      }
+      .reset-btn {
+        margin-left: auto;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 1px;
+        color: var(--muted);
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+        display: none;
+      }
+      .reset-btn:hover {
+        color: var(--text);
+        border-color: var(--text);
+      }
+      .reset-btn.visible {
+        display: block;
+      }
 
-  /* ── Info footer ── */
-  .info {
-    margin-top: 28px;
-    max-width: 600px;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-    width: 100%;
-  }
-  .info-chip {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    text-align: center;
-  }
-  .info-chip-label {
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-  .info-chip-value {
-    font-weight: 700;
-    font-size: 14px;
-  }
+      /* ── Info footer ── */
+      .info {
+        margin-top: 28px;
+        max-width: 600px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        width: 100%;
+      }
+      .info-chip {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        text-align: center;
+      }
+      .info-chip-label {
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .info-chip-value {
+        font-weight: 700;
+        font-size: 14px;
+      }
 
-  @media (max-width: 480px) {
-    .info { grid-template-columns: 1fr; }
-    #result { padding: 20px 18px; }
-    #drop-zone { padding: 40px 20px; }
-  }
-</style>
-</head>
-<body>
+      @media (max-width: 480px) {
+        .info {
+          grid-template-columns: 1fr;
+        }
+        #result {
+          padding: 20px 18px;
+        }
+        #drop-zone {
+          padding: 40px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo-row">
+        <span class="paw">🐱</span>
+        <h1>Cat vs Dog</h1>
+        <span class="paw">🐶</span>
+      </div>
+      <p class="subtitle">Neural Network Classifier · MobileNet · ImageNet</p>
+    </header>
 
-<header>
-  <div class="logo-row">
-    <span class="paw">🐱</span>
-    <h1>Cat vs Dog</h1>
-    <span class="paw">🐶</span>
-  </div>
-  <p class="subtitle">Neural Network Classifier · MobileNet · ImageNet</p>
-</header>
+    <div class="card">
+      <!-- Drop zone -->
+      <div id="drop-zone" tabindex="0" role="button" aria-label="Upload image">
+        <input type="file" id="file-input" accept="image/*" />
+        <div class="upload-icon">📷</div>
+        <p class="drop-title">Drop an image here</p>
+        <p class="drop-sub">or click to browse · JPG PNG WEBP BMP</p>
+      </div>
 
-<div class="card">
+      <!-- Preview -->
+      <div id="preview-wrap">
+        <img id="preview-img" alt="Preview" src="" />
+        <div class="preview-meta">
+          <p class="preview-name" id="file-name">—</p>
+          <p class="preview-size" id="file-size">—</p>
+          <button id="classify-btn" disabled>
+            <span>Classify</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
 
-  <!-- Drop zone -->
-  <div id="drop-zone" tabindex="0" role="button" aria-label="Upload image">
-    <input type="file" id="file-input" accept="image/*">
-    <div class="upload-icon">📷</div>
-    <p class="drop-title">Drop an image here</p>
-    <p class="drop-sub">or click to browse · JPG PNG WEBP BMP</p>
-  </div>
+      <!-- Loading -->
+      <div id="loading">
+        <div class="spinner"></div>
+        <p class="loading-text" id="loading-text">LOADING MODEL</p>
+      </div>
 
-  <!-- Preview -->
-  <div id="preview-wrap">
-    <img id="preview-img" alt="Preview" src="">
-    <div class="preview-meta">
-      <p class="preview-name" id="file-name">—</p>
-      <p class="preview-size" id="file-size">—</p>
-      <button id="classify-btn" disabled>
-        <span>Classify</span>
-        <span>→</span>
-      </button>
-    </div>
-  </div>
+      <!-- Result -->
+      <div id="result">
+        <div class="verdict">
+          <div class="verdict-icon" id="verdict-icon">—</div>
+          <div>
+            <div class="verdict-label">Classification</div>
+            <div class="verdict-animal" id="verdict-animal">—</div>
+            <div class="verdict-conf" id="verdict-conf">—</div>
+          </div>
+        </div>
 
-  <!-- Loading -->
-  <div id="loading">
-    <div class="spinner"></div>
-    <p class="loading-text" id="loading-text">LOADING MODEL</p>
-  </div>
+        <div class="prob-section">
+          <div class="prob-row">
+            <span class="prob-label">🐱</span>
+            <div class="prob-track">
+              <div class="prob-fill cat" id="cat-bar"></div>
+            </div>
+            <span class="prob-pct" id="cat-pct">0%</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">🐶</span>
+            <div class="prob-track">
+              <div class="prob-fill dog" id="dog-bar"></div>
+            </div>
+            <span class="prob-pct" id="dog-pct">0%</span>
+          </div>
+        </div>
 
-  <!-- Result -->
-  <div id="result">
-    <div class="verdict">
-      <div class="verdict-icon" id="verdict-icon">—</div>
-      <div>
-        <div class="verdict-label">Classification</div>
-        <div class="verdict-animal" id="verdict-animal">—</div>
-        <div class="verdict-conf" id="verdict-conf">—</div>
+        <div class="top-section">
+          <p class="top-title">Top predictions</p>
+          <div id="top-preds"></div>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div id="status-bar">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Loading neural network…</span>
+        <button class="reset-btn" id="reset-btn">↺ New image</button>
       </div>
     </div>
 
-    <div class="prob-section">
-      <div class="prob-row">
-        <span class="prob-label">🐱</span>
-        <div class="prob-track"><div class="prob-fill cat" id="cat-bar"></div></div>
-        <span class="prob-pct" id="cat-pct">0%</span>
+    <!-- Info chips -->
+    <div class="info">
+      <div class="info-chip">
+        <p class="info-chip-label">Model</p>
+        <p class="info-chip-value">MobileNetV2</p>
       </div>
-      <div class="prob-row">
-        <span class="prob-label">🐶</span>
-        <div class="prob-track"><div class="prob-fill dog" id="dog-bar"></div></div>
-        <span class="prob-pct" id="dog-pct">0%</span>
+      <div class="info-chip">
+        <p class="info-chip-label">Trained on</p>
+        <p class="info-chip-value">ImageNet</p>
+      </div>
+      <div class="info-chip">
+        <p class="info-chip-label">Dog breeds</p>
+        <p class="info-chip-value">118 classes</p>
       </div>
     </div>
 
-    <div class="top-section">
-      <p class="top-title">Top predictions</p>
-      <div id="top-preds"></div>
-    </div>
-  </div>
+    <script>
+      // ImageNet class ranges
+      const CAT_START = 281,
+        CAT_END = 285; // tabby, tiger cat, Persian, Siamese, Egyptian
+      const DOG_START = 151,
+        DOG_END = 268; // 118 dog breeds
 
-  <!-- Status bar -->
-  <div id="status-bar">
-    <div class="status-dot" id="status-dot"></div>
-    <span id="status-text">Loading neural network…</span>
-    <button class="reset-btn" id="reset-btn">↺ New image</button>
-  </div>
+      let net = null;
+      let selectedFile = null;
 
-</div>
+      const dropZone = document.getElementById("drop-zone");
+      const fileInput = document.getElementById("file-input");
+      const previewWrap = document.getElementById("preview-wrap");
+      const previewImg = document.getElementById("preview-img");
+      const fileName = document.getElementById("file-name");
+      const fileSize = document.getElementById("file-size");
+      const classifyBtn = document.getElementById("classify-btn");
+      const loadingEl = document.getElementById("loading");
+      const loadingText = document.getElementById("loading-text");
+      const resultEl = document.getElementById("result");
+      const statusDot = document.getElementById("status-dot");
+      const statusText = document.getElementById("status-text");
+      const resetBtn = document.getElementById("reset-btn");
 
-<!-- Info chips -->
-<div class="info">
-  <div class="info-chip">
-    <p class="info-chip-label">Model</p>
-    <p class="info-chip-value">MobileNetV2</p>
-  </div>
-  <div class="info-chip">
-    <p class="info-chip-label">Trained on</p>
-    <p class="info-chip-value">ImageNet</p>
-  </div>
-  <div class="info-chip">
-    <p class="info-chip-label">Dog breeds</p>
-    <p class="info-chip-value">118 classes</p>
-  </div>
-</div>
+      function setStatus(msg, state) {
+        statusText.textContent = msg;
+        statusDot.className = "status-dot " + (state || "");
+      }
 
-<script>
-// ImageNet class ranges
-const CAT_START = 281, CAT_END = 285;  // tabby, tiger cat, Persian, Siamese, Egyptian
-const DOG_START = 151, DOG_END = 268;  // 118 dog breeds
+      function showLoading(msg) {
+        loadingText.textContent = msg;
+        loadingEl.classList.add("visible");
+      }
+      function hideLoading() {
+        loadingEl.classList.remove("visible");
+      }
 
-let net = null;
-let selectedFile = null;
+      // Load MobileNet model
+      async function loadModel() {
+        setStatus("Loading neural network…", "busy");
+        showLoading("LOADING MODEL");
+        try {
+          net = await mobilenet.load({ version: 2, alpha: 1.0 });
+          hideLoading();
+          setStatus("Model ready — drop an image", "ready");
+          if (selectedFile) classifyBtn.disabled = false;
+        } catch (e) {
+          hideLoading();
+          setStatus("Failed to load model. Check connection.", "error");
+        }
+      }
 
-const dropZone    = document.getElementById('drop-zone');
-const fileInput   = document.getElementById('file-input');
-const previewWrap = document.getElementById('preview-wrap');
-const previewImg  = document.getElementById('preview-img');
-const fileName    = document.getElementById('file-name');
-const fileSize    = document.getElementById('file-size');
-const classifyBtn = document.getElementById('classify-btn');
-const loadingEl   = document.getElementById('loading');
-const loadingText = document.getElementById('loading-text');
-const resultEl    = document.getElementById('result');
-const statusDot   = document.getElementById('status-dot');
-const statusText  = document.getElementById('status-text');
-const resetBtn    = document.getElementById('reset-btn');
+      // Handle file selection
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          setStatus("Please select an image file.", "error");
+          return;
+        }
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          previewImg.src = e.target.result;
+          fileName.textContent = file.name;
+          fileSize.textContent =
+            (file.size / 1024).toFixed(1) +
+            " KB  ·  " +
+            file.type.split("/")[1].toUpperCase();
+          previewWrap.classList.add("visible");
+          resultEl.classList.remove("visible");
+          resetBtn.classList.remove("visible");
+          if (net) classifyBtn.disabled = false;
+          setStatus("Image loaded — click Classify", "ready");
+        };
+        reader.readAsDataURL(file);
+      }
 
-function setStatus(msg, state) {
-  statusText.textContent = msg;
-  statusDot.className = 'status-dot ' + (state || '');
-}
+      // Main classification function
+      async function classify() {
+        if (!net || !selectedFile) return;
+        classifyBtn.disabled = true;
+        setStatus("Analysing…", "busy");
+        showLoading("RUNNING INFERENCE");
 
-function showLoading(msg) {
-  loadingText.textContent = msg;
-  loadingEl.classList.add('visible');
-}
-function hideLoading() {
-  loadingEl.classList.remove('visible');
-}
+        try {
+          const img = previewImg;
+          const rawPreds = await net.infer(img, true); // embedding layer gives logits
 
-// Load MobileNet model
-async function loadModel() {
-  setStatus('Loading neural network…', 'busy');
-  showLoading('LOADING MODEL');
-  try {
-    net = await mobilenet.load({ version: 2, alpha: 1.0 });
-    hideLoading();
-    setStatus('Model ready — drop an image', 'ready');
-    if (selectedFile) classifyBtn.disabled = false;
-  } catch(e) {
-    hideLoading();
-    setStatus('Failed to load model. Check connection.', 'error');
-  }
-}
+          // Get top predictions using the classify method
+          const predictions = await net.classify(img, 1000);
+          // predictions: [{className, probability}, ...]
 
-// Handle file selection
-function handleFile(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    setStatus('Please select an image file.', 'error');
-    return;
-  }
-  selectedFile = file;
-  const reader = new FileReader();
-  reader.onload = e => {
-    previewImg.src = e.target.result;
-    fileName.textContent = file.name;
-    fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB  ·  ' + file.type.split('/')[1].toUpperCase();
-    previewWrap.classList.add('visible');
-    resultEl.classList.remove('visible');
-    resetBtn.classList.remove('visible');
-    if (net) classifyBtn.disabled = false;
-    setStatus('Image loaded — click Classify', 'ready');
-  };
-  reader.readAsDataURL(file);
-}
+          let catScore = 0,
+            dogScore = 0;
+          const top5 = predictions.slice(0, 5);
 
-// Main classification function
-async function classify() {
-  if (!net || !selectedFile) return;
-  classifyBtn.disabled = true;
-  setStatus('Analysing…', 'busy');
-  showLoading('RUNNING INFERENCE');
+          predictions.forEach((p) => {
+            const idx = predictions.indexOf(p);
+            // MobileNet returns sorted by probability, map by name for cat/dog
+          });
 
-  try {
-    const img = previewImg;
-    const rawPreds = await net.infer(img, true);  // embedding layer gives logits
-    
-    // Get top predictions using the classify method
-    const predictions = await net.classify(img, 1000);
-    // predictions: [{className, probability}, ...]
-    
-    let catScore = 0, dogScore = 0;
-    const top5 = predictions.slice(0, 5);
-    
-    predictions.forEach(p => {
-      const idx = predictions.indexOf(p);
-      // MobileNet returns sorted by probability, map by name for cat/dog
-    });
-    
-    // Use classify with top-1000 and filter by known cat/dog class names
-    const catKeywords = ['tabby', 'tiger cat', 'persian cat', 'siamese cat', 'egyptian cat'];
-    const dogKeywords = ['dog', 'retriever', 'terrier', 'hound', 'spaniel', 'shepherd',
-                         'poodle', 'bulldog', 'collie', 'husky', 'labrador', 'dalmatian',
-                         'beagle', 'dachshund', 'boxer', 'pug', 'rottweiler', 'chihuahua',
-                         'schnauzer', 'samoyed', 'malamute', 'weimaraner', 'vizsla',
-                         'basenji', 'sled dog', 'hunting dog'];
-    
-    predictions.forEach(p => {
-      const name = p.className.toLowerCase();
-      if (catKeywords.some(k => name.includes(k))) catScore += p.probability;
-      else if (dogKeywords.some(k => name.includes(k))) dogScore += p.probability;
-    });
-    
-    const total = catScore + dogScore;
-    const catPct = catScore * 100;
-    const dogPct = dogScore * 100;
-    const overallPct = total * 100;
-    
-    let label, confidence, cls;
-    if (total < 0.03) {
-      label = 'Unknown'; confidence = null; cls = 'unknown';
-    } else if (catScore >= dogScore) {
-      label = 'Cat'; confidence = (catScore / total * 100).toFixed(1); cls = 'cat';
-    } else {
-      label = 'Dog'; confidence = (dogScore / total * 100).toFixed(1); cls = 'dog';
-    }
-    
-    hideLoading();
-    showResult(label, cls, confidence, catPct, dogPct, top5);
-    setStatus('Classification complete', 'ready');
-    resetBtn.classList.add('visible');
-    rawPreds.dispose();
-    
-  } catch(e) {
-    hideLoading();
-    setStatus('Error during classification: ' + e.message, 'error');
-    classifyBtn.disabled = false;
-  }
-}
+          // Use classify with top-1000 and filter by known cat/dog class names
+          const catKeywords = [
+            "tabby",
+            "tiger cat",
+            "persian cat",
+            "siamese cat",
+            "egyptian cat",
+          ];
+          const dogKeywords = [
+            "dog",
+            "retriever",
+            "terrier",
+            "hound",
+            "spaniel",
+            "shepherd",
+            "poodle",
+            "bulldog",
+            "collie",
+            "husky",
+            "labrador",
+            "dalmatian",
+            "beagle",
+            "dachshund",
+            "boxer",
+            "pug",
+            "rottweiler",
+            "chihuahua",
+            "schnauzer",
+            "samoyed",
+            "malamute",
+            "weimaraner",
+            "vizsla",
+            "basenji",
+            "sled dog",
+            "hunting dog",
+          ];
 
-function showResult(label, cls, confidence, catPct, dogPct, top5) {
-  const iconMap = { cat: '🐱', dog: '🐶', unknown: '❓' };
-  document.getElementById('verdict-icon').textContent = iconMap[cls];
-  const animalEl = document.getElementById('verdict-animal');
-  animalEl.textContent = label;
-  animalEl.className = 'verdict-animal ' + cls;
-  document.getElementById('verdict-conf').textContent =
-    confidence ? confidence + '% confident within cat/dog space' : 'No cat or dog detected';
-  
-  // Animate bars
-  setTimeout(() => {
-    const catBar = document.getElementById('cat-bar');
-    const dogBar = document.getElementById('dog-bar');
-    catBar.style.width = Math.min(catPct * 3, 100) + '%';
-    dogBar.style.width = Math.min(dogPct * 3, 100) + '%';
-    document.getElementById('cat-pct').textContent = catPct.toFixed(1) + '%';
-    document.getElementById('dog-pct').textContent = dogPct.toFixed(1) + '%';
-  }, 80);
-  
-  // Top predictions
-  const container = document.getElementById('top-preds');
-  container.innerHTML = '';
-  const maxProb = top5[0]?.probability || 1;
-  top5.forEach((p, i) => {
-    const row = document.createElement('div');
-    row.className = 'pred-row';
-    row.style.animationDelay = (i * 80) + 'ms';
-    const pct = (p.probability * 100).toFixed(2);
-    const barWidth = (p.probability / maxProb * 100).toFixed(1);
-    const nameClean = p.className.replace(/_/g, ' ');
-    row.innerHTML = `
+          predictions.forEach((p) => {
+            const name = p.className.toLowerCase();
+            if (catKeywords.some((k) => name.includes(k)))
+              catScore += p.probability;
+            else if (dogKeywords.some((k) => name.includes(k)))
+              dogScore += p.probability;
+          });
+
+          const total = catScore + dogScore;
+          const catPct = catScore * 100;
+          const dogPct = dogScore * 100;
+          const overallPct = total * 100;
+
+          let label, confidence, cls;
+          if (total < 0.03) {
+            label = "Unknown";
+            confidence = null;
+            cls = "unknown";
+          } else if (catScore >= dogScore) {
+            label = "Cat";
+            confidence = ((catScore / total) * 100).toFixed(1);
+            cls = "cat";
+          } else {
+            label = "Dog";
+            confidence = ((dogScore / total) * 100).toFixed(1);
+            cls = "dog";
+          }
+
+          hideLoading();
+          showResult(label, cls, confidence, catPct, dogPct, top5);
+          setStatus("Classification complete", "ready");
+          resetBtn.classList.add("visible");
+          rawPreds.dispose();
+        } catch (e) {
+          hideLoading();
+          setStatus("Error during classification: " + e.message, "error");
+          classifyBtn.disabled = false;
+        }
+      }
+
+      function showResult(label, cls, confidence, catPct, dogPct, top5) {
+        const iconMap = { cat: "🐱", dog: "🐶", unknown: "❓" };
+        document.getElementById("verdict-icon").textContent = iconMap[cls];
+        const animalEl = document.getElementById("verdict-animal");
+        animalEl.textContent = label;
+        animalEl.className = "verdict-animal " + cls;
+        document.getElementById("verdict-conf").textContent = confidence
+          ? confidence + "% confident within cat/dog space"
+          : "No cat or dog detected";
+
+        // Animate bars
+        setTimeout(() => {
+          const catBar = document.getElementById("cat-bar");
+          const dogBar = document.getElementById("dog-bar");
+          catBar.style.width = Math.min(catPct * 3, 100) + "%";
+          dogBar.style.width = Math.min(dogPct * 3, 100) + "%";
+          document.getElementById("cat-pct").textContent =
+            catPct.toFixed(1) + "%";
+          document.getElementById("dog-pct").textContent =
+            dogPct.toFixed(1) + "%";
+        }, 80);
+
+        // Top predictions
+        const container = document.getElementById("top-preds");
+        container.innerHTML = "";
+        const maxProb = top5[0]?.probability || 1;
+        top5.forEach((p, i) => {
+          const row = document.createElement("div");
+          row.className = "pred-row";
+          row.style.animationDelay = i * 80 + "ms";
+          const pct = (p.probability * 100).toFixed(2);
+          const barWidth = ((p.probability / maxProb) * 100).toFixed(1);
+          const nameClean = p.className.replace(/_/g, " ");
+          row.innerHTML = `
       <span class="pred-rank">${i + 1}</span>
       <span class="pred-name">${nameClean}</span>
       <div class="pred-mini-track">
         <div class="pred-mini-fill" style="width:${barWidth}%"></div>
       </div>
       <span class="pred-pct">${pct}%</span>`;
-    container.appendChild(row);
-  });
-  
-  resultEl.classList.add('visible');
-}
+          container.appendChild(row);
+        });
 
-function reset() {
-  previewWrap.classList.remove('visible');
-  resultEl.classList.remove('visible');
-  resetBtn.classList.remove('visible');
-  document.getElementById('cat-bar').style.width = '0';
-  document.getElementById('dog-bar').style.width = '0';
-  selectedFile = null;
-  fileInput.value = '';
-  if (net) setStatus('Model ready — drop an image', 'ready');
-}
+        resultEl.classList.add("visible");
+      }
 
-// Events
-fileInput.addEventListener('change', e => {
-  if (e.target.files[0]) handleFile(e.target.files[0]);
-});
-dropZone.addEventListener('dragover', e => {
-  e.preventDefault(); dropZone.classList.add('drag-over');
-});
-dropZone.addEventListener('dragleave', () => {
-  dropZone.classList.remove('drag-over');
-});
-dropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropZone.classList.remove('drag-over');
-  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-});
-dropZone.addEventListener('keydown', e => {
-  if (e.key === 'Enter' || e.key === ' ') fileInput.click();
-});
-classifyBtn.addEventListener('click', classify);
-resetBtn.addEventListener('click', reset);
+      function reset() {
+        previewWrap.classList.remove("visible");
+        resultEl.classList.remove("visible");
+        resetBtn.classList.remove("visible");
+        document.getElementById("cat-bar").style.width = "0";
+        document.getElementById("dog-bar").style.width = "0";
+        selectedFile = null;
+        fileInput.value = "";
+        if (net) setStatus("Model ready — drop an image", "ready");
+      }
 
-// Start loading the model
-loadModel();
-</script>
-</body>
+      // Events
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files[0]) handleFile(e.target.files[0]);
+      });
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("drag-over");
+      });
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("drag-over");
+      });
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("drag-over");
+        if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+      dropZone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") fileInput.click();
+      });
+      classifyBtn.addEventListener("click", classify);
+      resetBtn.addEventListener("click", reset);
+
+      // Start loading the model
+      loadModel();
+    </script>
+  </body>
 </html>
